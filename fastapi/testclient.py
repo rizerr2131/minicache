@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import inspect
 import typing
 from typing import Any, Dict, Optional
@@ -33,6 +34,9 @@ class TestClient:
     def post(self, path: str, json: Optional[Dict[str, Any]] = None) -> Response:
         return self._request("POST", path, json)
 
+    def delete(self, path: str, json: Optional[Dict[str, Any]] = None) -> Response:
+        return self._request("DELETE", path, json)
+
     def _request(self, method: str, path: str, body: Optional[Dict[str, Any]]) -> Response:
         handler, params = self.app._resolve(method, path)
         if handler is None:
@@ -42,11 +46,17 @@ class TestClient:
         if body is not None:
             self._attach_body(handler, call_kwargs, body)
         try:
-            result = handler(**call_kwargs)
+            result = self._invoke_handler(handler, call_kwargs)
         except HTTPException as exc:
             return Response(status_code=exc.status_code, data={"detail": exc.detail})
 
         return Response(status_code=200, data=result)
+
+    def _invoke_handler(self, handler: Any, kwargs: Dict[str, Any]) -> Any:
+        result = handler(**kwargs)
+        if inspect.isawaitable(result):
+            return asyncio.run(result)
+        return result
 
     def _attach_body(self, handler: Any, kwargs: Dict[str, Any], body: Dict[str, Any]) -> None:
         sig = inspect.signature(handler)

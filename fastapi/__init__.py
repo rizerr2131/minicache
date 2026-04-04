@@ -41,6 +41,9 @@ class FastAPI:
     def post(self, path: str) -> Callable[[RouteHandler], RouteHandler]:
         return self._route_decorator(path, "POST")
 
+    def delete(self, path: str) -> Callable[[RouteHandler], RouteHandler]:
+        return self._route_decorator(path, "DELETE")
+
     def on_event(self, event: str) -> Callable[[Callable], Callable]:
         if event not in self._event_handlers:
             raise ValueError(f"Unsupported event type: {event}")
