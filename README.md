@@ -11,12 +11,6 @@ It is still single-node and simple enough to read in one sitting, but the core i
 - Supports batched `SET` and `MGET` paths grouped by shard
 - Exposes service stats for hits, misses, promotions, demotions, evictions, expirations, and memory use
 
-## Why This Version Is Better
-- The cache no longer behaves like one global LRU list with a thin API on top.
-- Hot and warm tiers make memory pressure visible and give the project a more realistic storage hierarchy.
-- Multi-key operations now use shard-aware batching, which is closer to how high-throughput serving paths are usually built.
-- Stats are detailed enough to reason about workload shape instead of just checking whether a key exists.
-
 ## Design
 - Sharding: keys are hashed onto fixed shards to reduce lock contention.
 - Tiering: each shard keeps a small hot segment and a larger warm segment using segmented LRU behavior.
@@ -67,12 +61,11 @@ curl http://localhost:8000/health
 - Cleanup interval: `1s`
 
 ## Scope
-This is not Redis, and it does not pretend to be.
+This is not Redis level.
 
-Missing on purpose:
+Missing so far:
 - Persistence
 - Replication or clustering
 - RESP compatibility
 - Transactions, pub/sub, or scripting
 
-The point of the project is a tight systems-focused cache core, not feature parity.
