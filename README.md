@@ -1,7 +1,7 @@
 # MiniCache
 
 MiniCache is a small in-memory cache service built with FastAPI-style routing.
-It is still single-node and simple enough to read in one sitting, but the core is shaped around the kinds of problems that show up in real infra work: contention, tiering, TTL cleanup, memory pressure, and batched access.
+The core is shaped around problems that show up in  infra work: contention, tiering, TTL cleanup, memory pressure, and batched access.
 
 ## What It Does
 - Shards keys across independent lock domains
